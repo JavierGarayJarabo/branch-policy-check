@@ -1,43 +1,33 @@
-# Contributing
+# Cómo contribuir
 
-## Branching strategy
+## Estrategia de ramas
 
-Usamos **GitHub Flow**: `main` está siempre desplegable y todo el trabajo se hace en ramas cortas que salen de `main` y vuelven a ella mediante una pull request. Lo elegimos porque es simple, encaja con despliegue continuo y evita mantener ramas de larga duración (`develop`, `release/*`) que acumulan conflictos.
+Usamos **GitHub Flow**: `main` siempre está en estado publicable y todo el trabajo se hace en ramas cortas que salen de `main` y vuelven a ella mediante una pull request. Lo elegimos porque es simple y evita mantener ramas de larga duración (`develop`, `release/*`) que acumulan conflictos.
 
-## Branch naming
+## Nombres de rama
 
 Formato:
 
 ```
-<prefijo>/<descripcion-corta>
+<tipo>/<descripcion-corta>
 ```
 
-Prefijos permitidos:
-
-| Prefijo     | Uso                                          |
-|-------------|----------------------------------------------|
-| `feat/`     | Nueva funcionalidad                          |
-| `fix/`      | Corrección de un bug                         |
-| `docs/`     | Solo documentación                           |
-| `chore/`    | Mantenimiento, dependencias, configuración   |
-| `refactor/` | Cambio de código sin cambiar comportamiento  |
-| `test/`     | Añadir o corregir tests                      |
-| `ci/`       | Cambios en pipelines y workflows             |
+Los prefijos de rama son **exactamente los mismos que los tipos de commit** (ver la tabla de la sección siguiente): `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` y `revert`. Usamos una sola lista para que el prefijo de la rama coincida siempre con el tipo del título de la PR.
 
 Caracteres permitidos en la descripción: letras minúsculas `a-z`, dígitos `0-9` y guiones `-`. Sin espacios, mayúsculas, guiones bajos, tildes ni barras adicionales.
 
 Expresión regular de referencia:
 
 ```
-^(feat|fix|docs|chore|refactor|test|ci)\/[a-z0-9]+(-[a-z0-9]+)*$
+^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)\/[a-z0-9]+(-[a-z0-9]+)*$
 ```
 
 Ejemplos válidos:
 
 - `feat/login-form`
 - `fix/null-pointer-on-save`
+- `perf/cache-user-lookup`
 - `ci/add-lint-workflow`
-- `docs/update-readme`
 
 Ejemplos inválidos:
 
@@ -48,12 +38,12 @@ Ejemplos inválidos:
 - `mi-rama` → falta el prefijo
 - `feat/` → falta la descripción
 
-## Commit messages and PR titles
+## Mensajes de commit y títulos de PR
 
-Seguimos [Conventional Commits](https://www.conventionalcommits.org/):
+Formato (Conventional Commits):
 
 ```
-<tipo>(<ámbito opcional>): <descripción>
+<tipo>(<ámbito opcional>)<! opcional>: <descripción>
 ```
 
 Tipos permitidos:
@@ -70,30 +60,36 @@ Tipos permitidos:
 | `build`    | Sistema de build o dependencias externas                      |
 | `ci`       | Configuración de CI/CD                                        |
 | `chore`    | Otras tareas que no tocan código de producción ni tests       |
-| `revert`   | Revierte un commit anterior                                   |
+| `revert`   | Revierte un cambio anterior                                   |
 
 Reglas:
 
 - El **ámbito es opcional** y va entre paréntesis: `feat(auth): ...`.
-- La descripción va en minúscula, en imperativo y sin punto final.
-- La cabecera completa tiene una **longitud máxima de 72 caracteres**.
-- Un cambio incompatible se marca con `!` tras el tipo/ámbito (`feat(api)!: ...`) o con `BREAKING CHANGE:` en el pie.
+- La descripción **empieza en minúscula**; el resto puede llevar mayúsculas donde corresponda (siglas, nombres propios).
+- El título de la PR tiene como máximo **72 caracteres**, sin contar el ` (#número)` que GitHub añade al hacer squash.
+- Un cambio incompatible se marca **solo** con `!` antes de los dos puntos: `feat(api)!: remove v1 endpoints`. No uses `BREAKING CHANGE:` en el pie: el cuerpo del mensaje se pierde al hacer squash.
 
-Ejemplos:
+Ejemplos válidos:
 
 - `feat(auth): add password reset flow`
-- `fix: handle empty response from api`
-- `ci: run tests on pull requests`
+- `fix: handle empty response from API`
+- `feat(api)!: remove v1 endpoints`
 
-**Lo que de verdad importa es el título de la PR.** Las PR se mergean con *squash merge*, así que todos los commits de la rama se combinan en un único commit en `main` cuyo mensaje es el título de la PR. Por eso el título de la PR es lo que se valida y lo que queda en el historial (y lo que usan las herramientas de changelog/versionado). Los commits intermedios de tu rama pueden ser más informales.
+Ejemplos inválidos:
+
+- `Fix: handle empty response` → el tipo va en minúscula
+- `fix: Handle empty response` → la descripción empieza en mayúscula
+- `update stuff` → falta el tipo
+
+**Lo que de verdad importa es el título de la PR.** Las PR se mergean con *squash merge*: todos los commits de la rama se combinan en un único commit en `main` cuyo mensaje es solo el título de la PR, seguido de ` (#número)`. El cuerpo de la PR y los mensajes de los commits intermedios no llegan a `main`, así que esos commits pueden ser más informales.
 
 ## Pull requests
 
-- Todo cambio entra en `main` mediante una pull request; no se hace push directo.
-- Método de merge: **solo squash merge** (merge commit y rebase merge desactivados). La rama se borra automáticamente tras el merge.
-- `main` está protegida con las siguientes reglas:
-  - Requiere pull request antes de mergear.
-  - Requiere que pasen los checks de CI (build, tests, lint y validación del nombre de rama y del título de la PR).
-  - Requiere que la rama esté actualizada con `main` antes de mergear.
-  - Requiere al menos una aprobación en la revisión (si el equipo tiene más de una persona).
-  - No se permiten force pushes ni borrar la rama.
+- Método de merge: **solo squash merge**. El mensaje del commit es el título de la PR.
+- Las ramas se **borran automáticamente** al mergear.
+- Un ruleset protege `main`:
+  - Requiere pull request para mergear (0 aprobaciones).
+  - Requiere historial lineal.
+  - No se permite force push.
+  - No se permite borrar la rama.
+- Todavía **no hay CI ni checks automáticos**: las reglas de nombres de rama y títulos de PR de este documento no se validan automáticamente por ahora.
